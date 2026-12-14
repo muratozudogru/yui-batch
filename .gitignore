@@ -1,0 +1,11 @@
+target/
+uploads/
+.idea/
+*.iml
+.DS_Store
+.env
+.env.local
+/examples/large/
+/examples/concurrency/
+/hata-raporu-*.csv
+/hata-raporu-*.html

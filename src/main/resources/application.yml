@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/customers}
+    username: ${DB_USER:customers}
+    password: ${DB_PASSWORD:customers}
+  data.web.pageable.one-indexed-parameters: true
+  data.web.pageable.max-page-size: 100
+  sql.init.mode: always
+  batch:
+    job.enabled: false
+    jdbc.initialize-schema: always
+imports:
+  directory: ${IMPORT_DIRECTORY:./uploads}
+  chunk-size: 1000
+  concurrency: 3
+  max-records: 1000000
+  max-bytes: 250000000
+  record-count-check: background
+  retry-ms: 60000
