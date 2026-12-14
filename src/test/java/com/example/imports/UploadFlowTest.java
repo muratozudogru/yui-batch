@@ -34,6 +34,30 @@ class UploadFlowTest {
     @Autowired TestRestTemplate http;
     @Autowired JdbcTemplate db;
 
+    @Test
+    void swaggerDescribesCsvUploadAndAllReportFormats() {
+        var ui = http.getForEntity("/swagger-ui/index.html", String.class);
+        assertThat(ui.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(ui.getBody()).contains("swagger-ui-bundle.js");
+
+        JsonNode spec = http.getForObject("/v3/api-docs", JsonNode.class);
+        assertThat(spec.at("/info/title").asText()).isEqualTo("Customer Import Batch");
+        JsonNode paths = spec.get("paths");
+        JsonNode upload = paths.get("/imports").get("post");
+        assertThat(upload.path("requestBody").path("content").has("text/csv")).isTrue();
+        for (String code : List.of("202", "400", "413")) {
+            assertThat(upload.get("responses").has(code)).as(code).isTrue();
+        }
+        JsonNode report = paths.get("/imports/{id}/errors").get("get");
+        JsonNode formats = report.at("/responses/200/content");
+        for (String format : List.of("application/json", "text/csv", "text/html")) {
+            assertThat(formats.has(format)).as(format).isTrue();
+        }
+        assertThat(report.path("parameters").toString()).contains("type", "page", "size");
+        assertThat(paths.get("/imports/{id}").has("get")).isTrue();
+        assertThat(paths.get("/imports").has("get")).isTrue();
+    }
+
     @Test void importsFourRowsAndReportsOnlyMissingEmail() {
         var header=new HttpHeaders();
         header.setContentType(MediaType.parseMediaType("text/csv;charset=UTF-8"));

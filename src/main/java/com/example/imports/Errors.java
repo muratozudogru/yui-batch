@@ -1,5 +1,9 @@
 package com.example.imports;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.*;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.io.*;
 import java.util.*;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -50,6 +54,7 @@ class Errors {
         return header;
     }
 
+    @io.swagger.v3.oas.annotations.Hidden
     @GetMapping(value="/imports/{id}/errors",params="type=csv")
     ResponseEntity<StreamingResponseBody> csv(@PathVariable UUID id) {
         imports.summary(id);
@@ -68,9 +73,20 @@ class Errors {
         return ResponseEntity.ok().header("Content-Disposition","attachment; filename=errors.csv").contentType(MediaType.parseMediaType("text/csv;charset=UTF-8")).body(body);
     }
 
+    @Operation(summary = "Hatalı kayıtları getir", description = "type biçimi belirler. JSON ve HTML sayfalıdır. CSV tüm hatalı satırları içerir.",
+            parameters = {@Parameter(name = "page", in = io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY,
+                    schema = @Schema(type = "integer", minimum = "1", defaultValue = "1")),
+            @Parameter(name = "size", in = io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY,
+                    schema = @Schema(type = "integer", minimum = "1", maximum = "100", defaultValue = "50"))}, responses = {
+                    @ApiResponse(responseCode = "200", description = "Seçilen biçimde hata raporu", content = {
+                            @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = ErrorRow.class))),
+                            @Content(mediaType = "text/html", schema = @Schema(type = "string")),
+                            @Content(mediaType = "text/csv", schema = @Schema(type = "string"))}),
+                    @ApiResponse(responseCode = "400", description = "Geçersiz type", content = @Content),
+                    @ApiResponse(responseCode = "404", description = "İşlem bulunamadı", content = @Content)})
     @GetMapping("/imports/{id}/errors")
-    ResponseEntity<?> errors(@PathVariable UUID id,@RequestParam(defaultValue="json") String type,
-                             @PageableDefault(size=50) Pageable page) throws IOException {
+    ResponseEntity<?> errors(@PathVariable UUID id,@Parameter(schema = @Schema(allowableValues = {"json", "html", "csv"})) @RequestParam(defaultValue="json") String type,
+                             @Parameter(hidden = true) @PageableDefault(size=50) Pageable page) throws IOException {
         imports.summary(id);
         var rows=read(id,0,page.getOffset(),page.getPageSize());
         if (type.equals("json")) return ResponseEntity.ok(rows);

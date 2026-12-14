@@ -18,3 +18,10 @@ curl -i 'http://localhost:8080/imports?filename=musteriler.csv' \
 Yanıttaki `Location` işlem özeti adresidir. Bu adrese `/errors` eklenerek hatalı satırlar alınır. CSV raporu için `?type=csv`, HTML için `?type=html` kullanılır.
 
 Dört satırlık test iki geçerli kayıt, ilk kaydın tekrarı ve e-postası eksik bir kayıt gönderir. Dosya iki ayrı Spring Batch grubunda işlenir. Test HTTP yanıtlarını, müşteri tablosunu ve işlem sonunda yüklenen dosyanın silindiğini kontrol eder.
+
+## Swagger ve ekip rehberleri
+
+Uygulama çalışırken [Swagger UI](http://localhost:8080/swagger-ui/index.html) üzerinden CSV gönderebilir, geçmişi, işlem özetini ve hata raporunu sorgulayabilirsin. [OpenAPI sözleşmesini JSON olarak aç](http://localhost:8080/v3/api-docs).
+
+- [Geliştirici rehberi](docs/Gelistirici-Rehberi.md) örnek dosyayı yüklemeden Spring Batch grubunun commit edilmesine kadar izler.
+- QA test rehberi ([Markdown](docs/QA-Test-Rehberi.md) · [Word](docs/QA-Test-Rehberi.docx)) örnek girdileri, HTTP yanıtlarını, sayaçları ve eşzamanlı yükleme kontrollerini içerir.

@@ -17,3 +17,7 @@ imports:
   max-bytes: 250000000
   record-count-check: background
   retry-ms: 60000
+springdoc:
+  paths-to-match: /imports, /imports/**
+  swagger-ui:
+    disable-swagger-default-url: true
